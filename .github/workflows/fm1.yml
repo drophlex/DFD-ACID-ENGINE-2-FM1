@@ -1,0 +1,66 @@
+name: fm1
+on:
+  push:
+    branches: [main]
+    paths: ['fm1/**', 'engine/**', 'manual/**', '.github/workflows/fm1.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+env:
+  VERSION: 1.0.0
+  IDENTITY: FM-1_962
+jobs:
+  firmware:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Tools (Pillow, fontTools; the JieLi toolchain)
+        run: |
+          pip install Pillow fonttools
+          sh fm1/firmware/firmware-src/tools/get_toolchain.sh "$HOME/.jieli"
+      - name: Three files of the JieLi AC79 SDK (Apache-2.0)
+        run: |
+          set -e
+          for url in https://github.com/Jieli-Tech/fw-AC79_AIoT_SDK.git https://gitee.com/Jieli-Tech/fw-AC79_AIoT_SDK.git; do
+            rm -rf "$HOME/sdk"
+            if git clone --depth 1 --filter=blob:none --sparse --branch AC79NN_SDK_V1.2.1_2023-12-13 "$url" "$HOME/sdk"; then
+              git -C "$HOME/sdk" sparse-checkout set cpu/wl82/tools && break
+            fi
+          done
+          ls -la "$HOME/sdk/cpu/wl82/tools/uboot.boot" "$HOME/sdk/cpu/wl82/tools/cfg_tool.bin" "$HOME/sdk/cpu/wl82/tools/cfg/eq_cfg_hw.bin"
+      - name: Build
+        working-directory: fm1/firmware/firmware-src
+        run: |
+          export JIELI_TOOLCHAIN="$HOME/.jieli/toolchain" AC79_SDK="$HOME/sdk"
+          ./build.sh --release "$VERSION" --identity "$IDENTITY"
+      - name: Tests (the lines against the shared engine, the voice, every control, the patterns after a power-off)
+        working-directory: fm1/firmware/firmware-src
+        run: |
+          I="-w -Ifirmware/hal -Ifirmware/bsp/chip -Ifirmware/bsp/boards/fm1 -Ifirmware/src -Ibuild/gen -Itests"
+          mkdir -p build/host
+          cc -O1 $I -o build/host/ui tests/mizar_ui_test.c -lm && build/host/ui
+          cc -O2 $I -o build/host/voice tests/mizar_voice_test.c -lm && build/host/voice
+          c++ -O2 -std=c++20 -w -Ifirmware/src -o build/host/gen tests/mizar_gen_test.cpp && build/host/gen
+      - name: The package and its installer
+        run: |
+          cp fm1/firmware/firmware-src/build/felucca-$VERSION.fwsc DFD-ACID-ENGINE-2-FM1-$VERSION.fwsc
+          python3 fm1/firmware/tools/make_installer.py DFD-ACID-ENGINE-2-FM1-$VERSION.fwsc "$VERSION" "$IDENTITY" DFD-ACID-ENGINE-2-FM1-installer.html
+      - name: Is this version released yet?
+        id: ver
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: if gh release view "v$VERSION" >/dev/null 2>&1; then echo "new=0" >> "$GITHUB_OUTPUT"; else echo "new=1" >> "$GITHUB_OUTPUT"; fi
+      - name: Release
+        if: github.ref == 'refs/heads/main' && steps.ver.outputs.new == '1'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ env.VERSION }}
+          target_commitish: ${{ github.sha }}
+          name: DFD ACID ENGINE 2 ${{ env.VERSION }} for the M-VAVE FM-1
+          make_latest: true
+          body_path: RELEASE_NOTES.md
+          files: |
+            DFD-ACID-ENGINE-2-FM1-${{ env.VERSION }}.fwsc
+            DFD-ACID-ENGINE-2-FM1-installer.html
+            manual/*.pdf
