@@ -59,7 +59,7 @@ On the SONG page **OCT-** copies the pattern to the next one.
 
 ## Build it
 
-`fm1/firmware/firmware-src/BUILDING.md` tells what the build needs. Then `./build.sh --release 1.0.1 --identity FM-1_976`. GitHub Actions builds, tests and releases every version from this source. `fm1/firmware/firmware-src/firmware/src/mizar.c` is the instrument, `eng_mizar.c` its voice, `engine/` the shared engine its lines are checked against.
+`fm1/firmware/firmware-src/BUILDING.md` tells what the build needs. Then `./build.sh --release 1.0.2 --identity FM-1_202602`. GitHub Actions builds, tests and releases every version from this source. `fm1/firmware/firmware-src/firmware/src/mizar.c` is the instrument, `eng_mizar.c` its voice, `engine/` the shared engine its lines are checked against.
 
 Built on [Felucca](https://github.com/hugelton/Felucca) by Leo Kuroshita (@kurogedelic), Hügelton Instruments: its drivers, sequencer, effects, drums and installer. Credits and licences: [CREDITS.md](fm1/firmware/firmware-src/CREDITS.md), [LICENSING.md](fm1/firmware/firmware-src/LICENSING.md). M-VAVE and FM-1 are trademarks of their owners; this project is not affiliated with them.
 
