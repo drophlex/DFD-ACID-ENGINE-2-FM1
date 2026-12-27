@@ -1,6 +1,7 @@
 {
   "what": "Two mono synths whose lines answer each other: press ARP and one voice plays where the other is silent. Every note is an asteroid that hits a planet on the beat. 10 styles, 24 sounds, drums, four patterns with a song, a step page, undo. Turn CUT and RES and play it.",
   "author": "Polaris Sound Lab",
+  "verify": "hub-e20f14ab",
   "kinds": ["synth", "groove"],
   "cheat": "https://github.com/drophlex/DFD-ACID-ENGINE-2-FM1/blob/main/manual/DFD-ACID-ENGINE-2-FM1-Manual-EN.pdf",
   "image": "docs/images/fmhub-card.png",
