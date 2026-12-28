@@ -6,6 +6,8 @@
 
 ![The planet, playing](docs/images/playing.gif)
 
+[**▶ Hear the engine (30 s)**](https://polarissoundlab.com/promo/dfd-acid-engine-2.mp4) · Every sound in it is DFD ACID ENGINE 2, filmed on the [Vibe edition](https://github.com/drophlex/DFD-ACID-ENGINE-2-VIBE), layered and mixed. The FM-1 has its own screens.
+
 ![The screens: the start, SOUND, TONE, STEP, SONG, the controls](docs/images/screens.png)
 
 **DARK FUNK DURCAL DESIGN · DESARROLLADO EN POLARIS SOUND LAB · MÉRIDA, YUCATÁN, MÉXICO**
